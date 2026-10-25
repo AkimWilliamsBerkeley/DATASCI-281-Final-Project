@@ -16,6 +16,22 @@ def apply_crop(image, x, y, w, h):
     return image[y : y + h, x : x + w]
 
 
+def write_images():
+    import cv2
+
+    out_dir = ROOT / "cropped" / "train"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = list(csv.DictReader(CROPS.open(encoding="utf-8")))
+    for i, r in enumerate(rows):
+        img = cv2.imread(str(ROOT / "data" / "train" / r["filename"]))
+        crop = apply_crop(img, int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))
+        stem = Path(r["filename"]).stem
+        cv2.imwrite(str(out_dir / f"{stem}_{r['copy']}.jpg"), crop)
+        if i % 2000 == 0:
+            print(i)
+    print(len(rows))
+
+
 def main():
     rows = list(csv.DictReader(SPLITS.open(encoding="utf-8")))
     train = defaultdict(list)
@@ -65,3 +81,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    write_images()

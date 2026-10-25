@@ -35,4 +35,4 @@ City street is one crop per frame. Highway and residential get more crops per fr
 
 Val and test stay one frame each (the table above).
 
-`apply_crop` in `cropped/balance.py` takes the window. Images are not in this repo. Download `data/<filename>` from the dataset link.
+Uncropped frames stay in `data/train`, `data/val`, and `data/test`. Cropped train images are in `cropped/train`, named `<stem>_<copy>.jpg`.
