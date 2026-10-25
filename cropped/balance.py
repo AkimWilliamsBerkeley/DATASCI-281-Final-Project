@@ -16,57 +16,61 @@ def apply_crop(image, x, y, w, h):
     return image[y : y + h, x : x + w]
 
 
-def write_images():
+def write_images(splits=("train", "val", "test")):
     import cv2
 
-    out_dir = ROOT / "cropped" / "train"
-    out_dir.mkdir(parents=True, exist_ok=True)
     rows = list(csv.DictReader(CROPS.open(encoding="utf-8")))
-    for i, r in enumerate(rows):
-        img = cv2.imread(str(ROOT / "data" / "train" / r["filename"]))
+    n = 0
+    for r in rows:
+        if r["split"] not in splits:
+            continue
+        out_dir = ROOT / "cropped" / r["split"]
+        out_dir.mkdir(parents=True, exist_ok=True)
+        img = cv2.imread(str(ROOT / "data" / r["split"] / r["filename"]))
         crop = apply_crop(img, int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))
         stem = Path(r["filename"]).stem
         cv2.imwrite(str(out_dir / f"{stem}_{r['copy']}.jpg"), crop)
-        if i % 2000 == 0:
-            print(i)
-    print(len(rows))
+        n += 1
+        if n % 2000 == 0:
+            print(n)
+    print(n)
 
 
 def main():
     rows = list(csv.DictReader(SPLITS.open(encoding="utf-8")))
-    train = defaultdict(list)
+    groups = {s: defaultdict(list) for s in ("train", "val", "test")}
     for r in rows:
-        if r["split"] == "train" and r["scene"] in ("city street", "highway", "residential"):
-            train[r["scene"]].append(r)
+        if r["split"] in groups and r["scene"] in ("city street", "highway", "residential"):
+            groups[r["split"]][r["scene"]].append(r)
 
-    n_large = len(train["city street"])
     rng = random.Random(SEED)
     out = []
+    for split in ("train", "val", "test"):
+        n_large = len(groups[split]["city street"])
+        for scene in ("city street", "highway", "residential"):
+            files = sorted(groups[split][scene], key=lambda r: r["filename"])
+            if scene == "city street":
+                counts = {r["filename"]: 1 for r in files}
+            else:
+                k = n_large // len(files)
+                extra = n_large - k * len(files)
+                order = files[:]
+                rng.shuffle(order)
+                extra_names = {r["filename"] for r in order[:extra]}
+                counts = {r["filename"]: k + (r["filename"] in extra_names) for r in files}
 
-    for scene in ("city street", "highway", "residential"):
-        files = sorted(train[scene], key=lambda r: r["filename"])
-        if scene == "city street":
-            counts = {r["filename"]: 1 for r in files}
-        else:
-            k = n_large // len(files)
-            extra = n_large - k * len(files)
-            order = files[:]
-            rng.shuffle(order)
-            extra_names = {r["filename"] for r in order[:extra]}
-            counts = {r["filename"]: k + (r["filename"] in extra_names) for r in files}
-
-        for r in files:
-            for i in range(counts[r["filename"]]):
-                x = rng.randrange(0, W - CROP_W + 1)
-                y = rng.randrange(0, H - CROP_H + 1)
-                out.append({
-                    **r,
-                    "copy": i,
-                    "x": x,
-                    "y": y,
-                    "w": CROP_W,
-                    "h": CROP_H,
-                })
+            for r in files:
+                for i in range(counts[r["filename"]]):
+                    x = rng.randrange(0, W - CROP_W + 1)
+                    y = rng.randrange(0, H - CROP_H + 1)
+                    out.append({
+                        **r,
+                        "copy": i,
+                        "x": x,
+                        "y": y,
+                        "w": CROP_W,
+                        "h": CROP_H,
+                    })
 
     out.sort(key=lambda r: (r["scene"], r["filename"], r["copy"]))
     fields = ["filename", "video_id", "scene", "weather", "timeofday", "split", "copy", "x", "y", "w", "h"]

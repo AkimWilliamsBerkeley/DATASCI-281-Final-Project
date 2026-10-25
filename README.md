@@ -21,18 +21,16 @@ Classes: `city street`, `highway`, `residential`.
 
 Those counts are not balanced. City street is the large class.
 
-## Train crops
+## Crops
 
-`cropped/crops.csv` is the train set. `data/splits.csv` is the uncropped frames. Every crop row is a 960×540 window (16:9, same as the 1280×720 frame). Position is random. Seed 281.
+`data/` is the full frames. `cropped/` is the balanced set. Every crop is 960×540 (16:9, same as the 1280×720 frame). Position is random. Seed 281.
 
-City street is one crop per frame. Highway and residential get more crops per frame until each class has 4285.
+City street is one crop per frame. Highway and residential get more crops per frame until they match city street in that split.
 
-| scene | frames | crops |
-| --- | ---: | ---: |
-| city street | 4285 | 4285 |
-| highway | 1735 | 4285 |
-| residential | 885 | 4285 |
+| split | city street | highway | residential |
+| --- | ---: | ---: | ---: |
+| train | 4285 | 4285 | 4285 |
+| val | 909 | 909 | 909 |
+| test | 918 | 918 | 918 |
 
-Val and test stay one frame each (the table above).
-
-Uncropped frames stay in `data/train`, `data/val`, and `data/test`. Cropped train images are in `cropped/train`, named `<stem>_<copy>.jpg`.
+Images are in `cropped/train`, `cropped/val`, and `cropped/test`, named `<stem>_<copy>.jpg`. Boxes are in `cropped/crops.csv`.
