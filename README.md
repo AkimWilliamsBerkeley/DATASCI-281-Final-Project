@@ -19,4 +19,20 @@ Classes: `city street`, `highway`, `residential`.
 | val | 909 | 386 | 186 |
 | test | 918 | 378 | 182 |
 
-Images are not in this repo. Download `data/<filename>` from the dataset link.
+Those counts are not balanced. City street is the large class.
+
+## Train crops
+
+`cropped/crops.csv` is the train set. `data/splits.csv` is the uncropped frames. Every crop row is a 960×540 window (16:9, same as the 1280×720 frame). Position is random. Seed 281.
+
+City street is one crop per frame. Highway and residential get more crops per frame until each class has 4285.
+
+| scene | frames | crops |
+| --- | ---: | ---: |
+| city street | 4285 | 4285 |
+| highway | 1735 | 4285 |
+| residential | 885 | 4285 |
+
+Val and test stay one frame each (the table above).
+
+`apply_crop` in `cropped/balance.py` takes the window. Images are not in this repo. Download `data/<filename>` from the dataset link.
