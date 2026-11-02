@@ -34,3 +34,25 @@ City street is one crop per frame. Highway and residential get more crops per fr
 | test | 918 | 918 | 918 |
 
 Images are in `cropped/train`, `cropped/val`, and `cropped/test`, named `<stem>_<copy>.jpg`. Boxes are in `cropped/crops.csv`.
+
+## Day
+
+Daytime only (`timeofday` is `daytime`). Dawn/dusk stays out. Same crop size and seed. `day_cropped/` matches highway and residential to daytime city street in that split.
+
+Daytime frames, before the extra crops:
+
+| split | city street | highway | residential |
+| --- | ---: | ---: | ---: |
+| train | 2082 | 898 | 620 |
+| val | 491 | 205 | 129 |
+| test | 494 | 187 | 113 |
+
+`day_cropped`:
+
+| split | city street | highway | residential |
+| --- | ---: | ---: | ---: |
+| train | 2082 | 2082 | 2082 |
+| val | 491 | 491 | 491 |
+| test | 494 | 494 | 494 |
+
+Images are in `day_cropped/train`, `day_cropped/val`, and `day_cropped/test`. Boxes are in `day_cropped/crops.csv`.
