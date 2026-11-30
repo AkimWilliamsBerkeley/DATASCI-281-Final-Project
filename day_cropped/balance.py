@@ -16,6 +16,16 @@ def apply_crop(image, x, y, w, h):
     return image[y : y + h, x : x + w]
 
 
+def source_filename(filename, copy):
+    # crops.csv stores the saved name, stem_copy.jpg; data/ still has the original frame
+    p = Path(filename)
+    marker = f"_{copy}"
+    stem = p.stem
+    if stem.endswith(marker):
+        stem = stem[: -len(marker)]
+    return stem + p.suffix
+
+
 def write_images(splits=("train", "val", "test")):
     import cv2
 
@@ -26,10 +36,9 @@ def write_images(splits=("train", "val", "test")):
             continue
         out_dir = ROOT / "day_cropped" / r["split"]
         out_dir.mkdir(parents=True, exist_ok=True)
-        img = cv2.imread(str(ROOT / "data" / r["split"] / r["filename"]))
+        img = cv2.imread(str(ROOT / "data" / r["split"] / source_filename(r["filename"], r["copy"])))
         crop = apply_crop(img, int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))
-        stem = Path(r["filename"]).stem
-        cv2.imwrite(str(out_dir / f"{stem}_{r['copy']}.jpg"), crop)
+        cv2.imwrite(str(out_dir / r["filename"]), crop)
         n += 1
         if n % 2000 == 0:
             print(n)
@@ -67,8 +76,10 @@ def main():
                 for i in range(counts[r["filename"]]):
                     x = rng.randrange(0, W - CROP_W + 1)
                     y = rng.randrange(0, H - CROP_H + 1)
+                    stem = Path(r["filename"]).stem
                     out.append({
                         **r,
+                        "filename": f"{stem}_{i}.jpg",
                         "copy": i,
                         "x": x,
                         "y": y,

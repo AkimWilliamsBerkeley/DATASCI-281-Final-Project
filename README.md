@@ -33,7 +33,7 @@ City street is one crop per frame. Highway and residential get more crops per fr
 | val | 909 | 909 | 909 |
 | test | 918 | 918 | 918 |
 
-Images are in `cropped/train`, `cropped/val`, and `cropped/test`, named `<stem>_<copy>.jpg`. Boxes are in `cropped/crops.csv`.
+Images are in `cropped/train`, `cropped/val`, and `cropped/test`. `filename` in `cropped/crops.csv` is the full image name, `<stem>_<copy>.jpg`.
 
 ## Day
 
@@ -55,4 +55,4 @@ Daytime frames, before the extra crops:
 | val | 491 | 491 | 491 |
 | test | 494 | 494 | 494 |
 
-Images are in `day_cropped/train`, `day_cropped/val`, and `day_cropped/test`. Boxes are in `day_cropped/crops.csv`.
+Images are in `day_cropped/train`, `day_cropped/val`, and `day_cropped/test`. `filename` in `day_cropped/crops.csv` is the full image name, `<stem>_<copy>.jpg`.
