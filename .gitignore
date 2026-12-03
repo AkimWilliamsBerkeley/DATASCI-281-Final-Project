@@ -2,3 +2,9 @@
 __pycache__/
 .ipynb_checkpoints/
 images/
+
+Yu_Notebook/hog_pca.pkl
+Yu_Notebook/x_hog_train.npy
+Yu_Notebook/x_hog_test.npy
+Yu_Notebook/x_hog_val.npy
+Yu_Notebook/x_hog_train_reduced.npy
