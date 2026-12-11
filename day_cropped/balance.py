@@ -62,7 +62,8 @@ def main():
         n_large = len(groups[split]["city street"])
         for scene in ("city street", "highway", "residential"):
             files = sorted(groups[split][scene], key=lambda r: r["filename"])
-            if scene == "city street":
+            # val and test stay at the real class counts, one crop each
+            if split != "train" or scene == "city street":
                 counts = {r["filename"]: 1 for r in files}
             else:
                 k = n_large // len(files)
