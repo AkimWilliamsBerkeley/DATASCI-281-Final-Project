@@ -66,6 +66,13 @@ def crop_rows(split):
     return rows
 
 
+def fourier_paths(split):
+    # train was saved without the _train suffix
+    if split == "train":
+        return FEAT / "x_fourier.npy", FEAT / "y_fourier.npy"
+    return FEAT / f"x_fourier_{split}.npy", FEAT / f"y_fourier_{split}.npy"
+
+
 def build_fourier(split):
     # one row per daytime crop, same order as sorted filenames
     rows = crop_rows(split)
@@ -78,16 +85,15 @@ def build_fourier(split):
         if (i + 1) % 500 == 0:
             print(f"{split} {i + 1}/{len(rows)}", flush=True)
     y = np.array(y)
-    np.save(FEAT / f"x_fourier_{split}.npy", X)
-    np.save(FEAT / f"y_fourier_{split}.npy", y)
+    x_path, y_path = fourier_paths(split)
+    np.save(x_path, X)
+    np.save(y_path, y)
+    print(f"saved {x_path.name} {X.shape}", flush=True)
     return X, y
 
 
 def load_fourier(split):
-    if split == "train":
-        return np.load(FEAT / "x_fourier.npy"), np.load(FEAT / "y_fourier.npy")
-    x_path = FEAT / f"x_fourier_{split}.npy"
-    y_path = FEAT / f"y_fourier_{split}.npy"
+    x_path, y_path = fourier_paths(split)
     if x_path.exists() and y_path.exists():
         return np.load(x_path), np.load(y_path)
     print(f"building Fourier features for {split}", flush=True)

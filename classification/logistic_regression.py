@@ -48,20 +48,6 @@ x_dino_test = sort_rows(x_dino_test, 'test')
 
 print(x_fourier.shape, x_hsv.shape, x_dino.shape, x_resnet.shape, y_train.shape)
 
-# ---------- Combined features ----------
-x_combined = np.concatenate([x_fourier, x_hsv, x_dino, x_resnet], axis=1)
-x_combined_val = np.concatenate([x_fourier_val, x_hsv_val, x_dino_val, x_resnet_val], axis=1)
-x_combined_test = np.concatenate([x_fourier_test, x_hsv_test, x_dino_test, x_resnet_test], axis=1)
-
-print(x_combined.shape)
-
-x_fourier_hsv = np.concatenate([x_fourier, x_hsv], axis=1)
-x_fourier_hsv_val = np.concatenate([x_fourier_val, x_hsv_val], axis=1)
-x_fourier_hsv_test = np.concatenate([x_fourier_test, x_hsv_test], axis=1)
-
-print(x_fourier_hsv.shape)
-
-
 # ---------- Train, tune, and test one feature set ----------
 def run_logistic_regression(name, x_train, x_val, x_test):
     print(f"FEATURE: {name}")
@@ -89,8 +75,8 @@ def run_logistic_regression(name, x_train, x_val, x_test):
 
     ConfusionMatrixDisplay.from_predictions(y_test, y_pred, normalize='true', values_format='.2f', cmap='Blues')
     plt.title('Logistic Regression - ' + name)
-    plt.savefig('classification/lr_confusion_' + name + '.png', dpi=150, bbox_inches='tight')
-    plt.show()
+    plt.savefig('classification/logistic_regression_results/lr_confusion_' + name + '.png', dpi=150, bbox_inches='tight')
+    plt.close()
 
     return [name, best_C, best_acc, test_acc]
 
@@ -99,11 +85,10 @@ def run_logistic_regression(name, x_train, x_val, x_test):
 results = []
 results.append(run_logistic_regression('Fourier', x_fourier, x_fourier_val, x_fourier_test))
 results.append(run_logistic_regression('HSV', x_hsv, x_hsv_val, x_hsv_test))
-results.append(run_logistic_regression('Fourier+HSV', x_fourier_hsv, x_fourier_hsv_val, x_fourier_hsv_test))
 results.append(run_logistic_regression('DINO', x_dino, x_dino_val, x_dino_test))
 results.append(run_logistic_regression('ResNet50', x_resnet, x_resnet_val, x_resnet_test))
-results.append(run_logistic_regression('Combined', x_combined, x_combined_val, x_combined_test))
 
 # ---------- Summary table ----------
 results = pd.DataFrame(results, columns=['feature', 'best_C', 'val_acc', 'test_acc'])
+results.to_csv('classification/logistic_regression_results/lr_results.csv', index=False)
 print(results)

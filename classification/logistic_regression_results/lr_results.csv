@@ -1,5 +1,5 @@
 feature,best_C,val_acc,test_acc
-Fourier,1.0,0.444,0.435
+Fourier,0.01,0.453,0.458
 HSV,0.0001,0.518,0.505
 DINO,0.001,0.770,0.730
 ResNet50,0.0001,0.720,0.689
