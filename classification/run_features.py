@@ -1,6 +1,7 @@
-"""Same search as lr_svm.py, now that DINO, HSV, and ResNet have val and test.
+"""Logistic regression and SVM for Fourier, HSV, DINO, and ResNet.
 
-HOG is not here. Those files are not in the repo.
+Val is split in half by class. We keep the setting whose worse half is the best.
+C and the RBF gamma are both in that search. Test is scored once.
 """
 
 import time
@@ -12,7 +13,7 @@ from sklearn.base import clone
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix
 from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVC
+from sklearn.svm import SVC, LinearSVC
 
 ROOT = Path(__file__).resolve().parents[1]
 FEAT = ROOT / "feature_extraction"
@@ -58,7 +59,20 @@ def load_split(split):
     return {"Fourier": fou, "HSV": hsv, "DINO": dino, "ResNet50": res["features"]}, y
 
 
-def search(grid, Xtr, ytr, Xva, yva):
+def val_halves(y):
+    # stratified, seed 281. tune picks the setting. check is not used for that.
+    rng = np.random.default_rng(281)
+    tune, check = [], []
+    for lab in LABELS:
+        idx = np.flatnonzero(y == lab)
+        rng.shuffle(idx)
+        mid = len(idx) // 2
+        tune.append(idx[:mid])
+        check.append(idx[mid:])
+    return np.concatenate(tune), np.concatenate(check)
+
+
+def search(grid, Xtr, ytr, Xva, yva, tune, check):
     scaler = StandardScaler().fit(Xtr)
     Xtr_s = scaler.transform(Xtr)
     Xva_s = scaler.transform(Xva)
@@ -67,10 +81,15 @@ def search(grid, Xtr, ytr, Xva, yva):
         t0 = time.perf_counter()
         model.fit(Xtr_s, ytr)
         fit_s = time.perf_counter() - t0
-        acc = accuracy_score(yva, model.predict(Xva_s))
-        print(f"  {label}  val {acc:.3f}  fit {fit_s:.2f}s", flush=True)
-        if best is None or acc > best["val"]:
-            best = {"label": label, "model": model, "val": acc, "fit": fit_s}
+        pred = model.predict(Xva_s)
+        acc = accuracy_score(yva[tune], pred[tune])
+        chk = accuracy_score(yva[check], pred[check])
+        full = accuracy_score(yva, pred)
+        # both halves have to be decent. the worse half is what we rank on.
+        pick = min(acc, chk)
+        print(f"  {label}  tune {acc:.3f}  check {chk:.3f}  worse {pick:.3f}  full val {full:.3f}  fit {fit_s:.2f}s", flush=True)
+        if best is None or pick > best["pick"]:
+            best = {"label": label, "model": model, "tune": acc, "check": chk, "pick": pick, "val": full, "fit": fit_s}
     return best, scaler
 
 
@@ -105,21 +124,27 @@ def main():
         (f"C={c}", LogisticRegression(C=c, max_iter=2000))
         for c in (0.0001, 0.001, 0.01, 0.1, 1, 10)
     ]
-    svm_grid = [
-        (f"{kernel} C={c}", SVC(kernel=kernel, C=c))
-        for kernel in ("linear", "rbf")
-        for c in (0.1, 1, 10)
-    ]
-
     rows = []
+    tune, check = val_halves(labels["val"])
+    print(f"val halves {len(tune)} / {len(check)}", flush=True)
     for feat in ("Fourier", "HSV", "DINO", "ResNet50"):
         Xtr = data["train"][feat]
         Xva = data["val"][feat]
         Xte = data["test"][feat]
         ytr, yva, yte = labels["train"], labels["val"], labels["test"]
-        for model_name, grid in (("logistic regression", lr_grid), ("svm", svm_grid)):
+        # libsvm linear is slow at 2048-d, so ResNet uses liblinear. RBF still searches gamma.
+        if Xtr.shape[1] > 1000:
+            linear = [(f"linear C={c}", LinearSVC(C=c, max_iter=2000, dual=False)) for c in (0.1, 1, 10)]
+        else:
+            linear = [(f"linear C={c}", SVC(kernel="linear", C=c)) for c in (0.1, 1, 10)]
+        rbf = [
+            (f"rbf C={c} gamma={gamma}", SVC(kernel="rbf", C=c, gamma=gamma))
+            for c in (0.1, 1, 10)
+            for gamma in ("scale", 0.01, 0.001)
+        ]
+        for model_name, grid in (("logistic regression", lr_grid), ("svm", linear + rbf)):
             print(f"\n{feat}  {model_name}", flush=True)
-            best, scaler = search(grid, Xtr, ytr, Xva, yva)
+            best, scaler = search(grid, Xtr, ytr, Xva, yva, tune, check)
             scored = score_chosen(best, scaler, Xtr, ytr, Xte, yte)
             print(
                 f"chosen {best['label']}  train {scored['train_acc']:.3f}  "
@@ -133,6 +158,8 @@ def main():
                 "model": model_name,
                 "setting": best["label"],
                 "train_acc": round(scored["train_acc"], 3),
+                "tune_acc": round(best["tune"], 3),
+                "check_acc": round(best["check"], 3),
                 "val_acc": round(best["val"], 3),
                 "test_acc": round(scored["test_acc"], 3),
                 "fit_s": round(scored["fit_s"], 2),
