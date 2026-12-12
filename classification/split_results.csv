@@ -1,0 +1,9 @@
+feature,model,setting,train_acc,val_acc,test_acc,fit_s,test_infer_s
+Fourier,logistic regression,C=1,0.472,0.444,0.435,0.01,0.0
+Fourier,svm,rbf C=1,0.515,0.473,0.497,0.77,0.189
+HSV,logistic regression,C=0.0001,0.509,0.518,0.505,0.04,0.0
+HSV,svm,rbf C=10,0.996,0.576,0.549,3.56,0.434
+DINO,logistic regression,C=0.001,0.812,0.77,0.73,0.1,0.001
+DINO,svm,rbf C=1,0.959,0.783,0.768,3.23,0.544
+ResNet50,logistic regression,C=0.0001,0.777,0.72,0.689,0.33,0.006
+ResNet50,svm,rbf C=1,0.943,0.741,0.724,29.38,4.733
