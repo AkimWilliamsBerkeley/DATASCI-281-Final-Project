@@ -60,7 +60,7 @@ def load_split(split):
 
 
 def val_halves(y):
-    # stratified, seed 281. tune picks the setting. check is not used for that.
+    # stratified, seed 281. the worse of the two halves picks the setting.
     rng = np.random.default_rng(281)
     tune, check = [], []
     for lab in LABELS:
