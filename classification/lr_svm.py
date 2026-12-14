@@ -2,7 +2,7 @@
 
 Train vectors are the ones already saved in feature_extraction/.
 Val and test vectors are built here the same way, then left on disk.
-C is chosen on val. The test set is scored once.
+The full search, with half of val and the RBF gamma grid, is run_features.py.
 """
 
 import csv
